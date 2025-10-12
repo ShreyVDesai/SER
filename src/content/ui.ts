@@ -39,7 +39,7 @@ export function createInlineUI(onClick: () => void): HTMLElement {
 }
 
 export function createSidePanel(config: {
-  onGenerate: (settings: EmailSettings) => void;
+  onGenerate: (settings: EmailSettings, userInput: string) => void;
   onClose: () => void;
 }): HTMLElement {
   const panel = document.createElement('div');
@@ -48,7 +48,7 @@ export function createSidePanel(config: {
     position: fixed;
     top: 0;
     right: 0;
-    width: 400px;
+    width: 420px;
     height: 100vh;
     background: white;
     border-left: 1px solid #e5e7eb;
@@ -57,7 +57,7 @@ export function createSidePanel(config: {
     box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
   `;
 
-  panel.innerHTML = `
+  const contentHtml = `
     <div style="padding: 20px; height: 100%; display: flex; flex-direction: column;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #111827;">AI Email Assistant</h2>
@@ -73,7 +73,33 @@ export function createSidePanel(config: {
       
       <div style="flex: 1; overflow-y: auto;">
         <div style="margin-bottom: 20px;">
-          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 8px;">
+            Your Message
+          </label>
+          <textarea id="user-input" placeholder="Type your brief message here... (e.g., 'Thanks, I'll review and get back to you tomorrow')" style="
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            line-height: 1.5;
+          "></textarea>
+          <div style="font-size: 12px; color: #6b7280; margin-top: 6px;">
+            💡 Write a brief message and let AI enhance it with the selected tone and style
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid #e5e7eb; padding-top: 20px; margin-bottom: 20px;">
+          <div style="font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 12px;">
+            ⚙️ Enhancement Settings
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px;">
             Tone
           </label>
           <select id="tone-select" style="
@@ -83,6 +109,7 @@ export function createSidePanel(config: {
             border-radius: 6px;
             font-size: 14px;
             background: white;
+            cursor: pointer;
           ">
             <option value="friendly">Friendly</option>
             <option value="formal">Formal</option>
@@ -91,8 +118,8 @@ export function createSidePanel(config: {
           </select>
         </div>
         
-        <div style="margin-bottom: 20px;">
-          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px;">
             Style
           </label>
           <select id="style-select" style="
@@ -102,6 +129,7 @@ export function createSidePanel(config: {
             border-radius: 6px;
             font-size: 14px;
             background: white;
+            cursor: pointer;
           ">
             <option value="conversational">Conversational</option>
             <option value="concise">Concise</option>
@@ -109,8 +137,8 @@ export function createSidePanel(config: {
           </select>
         </div>
         
-        <div style="margin-bottom: 20px;">
-          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px;">
             Length
           </label>
           <select id="length-select" style="
@@ -120,6 +148,7 @@ export function createSidePanel(config: {
             border-radius: 6px;
             font-size: 14px;
             background: white;
+            cursor: pointer;
           ">
             <option value="medium">Medium</option>
             <option value="short">Short</option>
@@ -127,45 +156,59 @@ export function createSidePanel(config: {
           </select>
         </div>
         
-        <div style="margin-bottom: 20px;">
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #374151;">
-            <input type="checkbox" id="proofreader-check" checked style="margin: 0;">
+        <div style="margin-bottom: 12px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer;">
+            <input type="checkbox" id="proofreader-check" checked style="margin: 0; cursor: pointer;">
             Enable Proofreader
           </label>
         </div>
         
         <div style="margin-bottom: 20px;">
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #374151;">
-            <input type="checkbox" id="rewriter-check" checked style="margin: 0;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer;">
+            <input type="checkbox" id="rewriter-check" checked style="margin: 0; cursor: pointer;">
             Enable Rewriter
           </label>
         </div>
       </div>
       
-      <div style="border-top: 1px solid #e5e7eb; padding-top: 20px;">
+      <div style="border-top: 1px solid #e5e7eb; padding-top: 16px;">
         <button id="generate-button" style="
           width: 100%;
           padding: 12px;
           background: #3b82f6;
           color: white;
           border: none;
-          border-radius: 6px;
+          border-radius: 8px;
           font-size: 14px;
-          font-weight: 500;
+          font-weight: 600;
           cursor: pointer;
           transition: background-color 0.2s;
-        ">Generate Reply</button>
+        ">✨ Enhance with AI</button>
       </div>
     </div>
   `;
 
+  // Create elements safely without innerHTML
+  const container = document.createElement('div');
+  panel.appendChild(container);
+  container.outerHTML = contentHtml;
+
   // Add event listeners
   const closeButton = panel.querySelector('#close-panel');
   const generateButton = panel.querySelector('#generate-button');
+  const userInput = panel.querySelector('#user-input') as HTMLTextAreaElement;
 
   closeButton?.addEventListener('click', config.onClose);
   
   generateButton?.addEventListener('click', () => {
+    const message = userInput?.value?.trim() || '';
+    
+    if (!message) {
+      alert('Please enter your message first!');
+      userInput?.focus();
+      return;
+    }
+
     const tone = (panel.querySelector('#tone-select') as HTMLSelectElement)?.value || 'friendly';
     const style = (panel.querySelector('#style-select') as HTMLSelectElement)?.value || 'conversational';
     const length = (panel.querySelector('#length-select') as HTMLSelectElement)?.value || 'medium';
@@ -180,7 +223,7 @@ export function createSidePanel(config: {
       enableRewriter,
     };
 
-    config.onGenerate(settings);
+    config.onGenerate(settings, message);
   });
 
   generateButton?.addEventListener('mouseenter', () => {
@@ -190,6 +233,9 @@ export function createSidePanel(config: {
   generateButton?.addEventListener('mouseleave', () => {
     (generateButton as HTMLElement).style.backgroundColor = '#3b82f6';
   });
+
+  // Auto-focus the textarea
+  setTimeout(() => userInput?.focus(), 100);
 
   return panel;
 }

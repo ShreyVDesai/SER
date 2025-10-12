@@ -7,6 +7,7 @@ A privacy-first AI email assistant Chrome Extension that generates context-aware
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js 18+
 - Google Chrome browser
 - Chrome AI APIs enabled (for full functionality)
@@ -14,6 +15,7 @@ A privacy-first AI email assistant Chrome Extension that generates context-aware
 ### Installation
 
 1. **Clone and install**
+
    ```bash
    git clone https://github.com/yourusername/privacy-first-ai-email-assistant.git
    cd privacy-first-ai-email-assistant
@@ -21,6 +23,7 @@ A privacy-first AI email assistant Chrome Extension that generates context-aware
    ```
 
 2. **Build the extension**
+
    ```bash
    npm run build
    ```
@@ -79,6 +82,10 @@ MIT License - see [LICENSE](LICENSE) file
 ## 🏆 Hackathon
 
 Built for Google Chrome Built-in AI Challenge 2025
+
+## Attributions:
+
+Freepik and flaticon for icons (https://www.flaticon.com/free-icons/chrome)
 
 ---
 

@@ -19,7 +19,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 // Handle messages from content scripts and popup
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   switch (message.action) {
     case 'getSettings':
       chrome.storage.local.get(['emailSettings'], (result) => {
@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // Handle tab updates to inject content script when needed
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+chrome.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
   if (changeInfo.status === 'complete' && tab.url?.includes('mail.google.com')) {
     // Content script will be automatically injected via manifest
     console.log('Gmail tab detected, content script ready');

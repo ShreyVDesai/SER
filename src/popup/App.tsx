@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Settings, Mail, Shield, Zap } from 'lucide-react';
 import SettingsPanel from './components/SettingsPanel';
 import StatusPanel from './components/StatusPanel';
@@ -52,12 +52,19 @@ function App() {
     }
 
     try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab.id) {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      if (tab && tab.id) {
         await chrome.tabs.sendMessage(tab.id, {
           action: 'generateReply',
           settings,
         });
+      } else {
+        alert(
+          'Could not find active Gmail tab. Please make sure Gmail is open.'
+        );
       }
     } catch (error) {
       console.error('Error generating reply:', error);
@@ -114,9 +121,15 @@ function App() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
         {activeTab === 'settings' ? (
-          <SettingsPanel settings={settings} onSettingsChange={handleSettingsChange} />
+          <SettingsPanel
+            settings={settings}
+            onSettingsChange={handleSettingsChange}
+          />
         ) : (
-          <StatusPanel isGmailActive={isGmailActive} onGenerateReply={handleGenerateReply} />
+          <StatusPanel
+            isGmailActive={isGmailActive}
+            onGenerateReply={handleGenerateReply}
+          />
         )}
       </div>
 
